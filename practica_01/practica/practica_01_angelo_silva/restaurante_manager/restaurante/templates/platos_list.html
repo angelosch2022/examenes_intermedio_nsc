@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+    <h1>Lista de Platos</h1>
+
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Nombre</th>
+                <th>Precio</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for plato in data %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ plato.nombre }}</td>
+                <td>{{ plato.precio }}</td>
+                <td class="{% if plato.precio > 20 %}table-warning{% else %}table-success{% endif %}">
+                    {% if plato.precio > 20 %}
+                        Ejecutivo
+                    {% else %}
+                        Económico
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="2">No hay platos disponibles.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p>Total de platos: {{ data|length }}</p>
+
+{% endblock %}
