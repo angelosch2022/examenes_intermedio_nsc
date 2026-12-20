@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
     <h1>Lista de Platos</h1>
-
+    <div class="table-responsive table-card">
     <table class="table table-hover">
         <thead>
             <tr>
@@ -32,6 +32,7 @@
             {% endfor %}
         </tbody>
     </table>
+    </div>
     <p>Total de platos: {{ data|length }}</p>
 
 {% endblock %}
