@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>Estadísticas de Pedidos</h1>
+    
+    <h2>Platos con precio mayor a 20</h2>
+   <div class="table-responsive">
+    <table class="table table-striped">
+        <tr>
+            <th>Nombre</th>
+            <th>Precio</th>
+        </tr>
+        {% for plato in platos %}
+        <tr>
+            <td>{{ plato.nombre }}</td>
+            <td>{{ plato.precio }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+   </div>
+   <br>
+   <br>
+    <h2>Pedidos de meseros peruanos</h2>
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <tr>
+                <th>Fecha</th>
+                <th>Comensal</th>
+                <th>Plato</th>
+                <th>Mesero</th>
+            </tr>
+            {% for pedido in pedidos %}
+            <tr>
+                <td>{{ pedido.fecha|date:"d/m/Y" }}</td>
+                <td>{{ pedido.comensal }}</td>
+                <td>{{ pedido.plato }}</td>
+                <td>{{ pedido.mesero }}</td>
+            </tr>
+            {% endfor %}
+            {% if pedidos|length == 0 %}
+            <tr>
+                <td colspan="4">No hay pedidos de meseros peruanos</td>
+            </tr>
+            {% endif %}
+        </table>
+        </div>
+    </div>
+
+    <p>Total de pedidos: {{ total_pedidos }}</p>
+{% endblock %}

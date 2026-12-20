@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>Lista de pedidos con ListView</h1>
+    <div class="mb-3 text-end">
+        <a href="{% url 'create_pedido_vc' %}" class="btn btn-success">Nuevo Pedido</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <tr>
+                <th>ID</th>
+                <th>Fecha</th>
+                <th>Comensal</th>
+                <th>Mesero</th>
+                <th>Plato</th>
+                <th>Precio</th>
+                <th>Acciones</th>
+            </tr>
+            {% for pedido in object_list %}
+            <tr>
+                <td>{{ pedido.id }}</td>
+                <td>{{ pedido.fecha|date:"d/m/Y" }}</td>
+                <td>{{ pedido.comensal }}</td>
+                <td>{{ pedido.mesero }}</td>
+                <td>{{ pedido.plato }}</td>
+                <td>{{ pedido.plato.precio }}</td>
+                <td>
+                    <a href="{% url 'detalle_pedido_vc' pedido.id %}" class="btn btn-success btn-sm">Detalle</a> 
+                    <a href="{% url 'update_pedido_vc' pedido.id %}" class="btn btn-warning btn-sm">Editar</a> 
+                    <a href="{% url 'delete_pedido_vc' pedido.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No hay pedidos registrados</td>
+            </tr>
+            {% endfor %}
+        </table>
+        <div>
+            <p>Total de pedidos: {{ object_list|length }}</p>
+        </div>
+        </div>
+    </div>
+
+{% endblock %}

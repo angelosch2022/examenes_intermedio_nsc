@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+    <h1>Registrar Pedido con CreateView</h1>
+    <form method="post" class = "col-md-4 mx-auto mb-3">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Registrar</button>
+        <a href="{% url 'lista_pedidos_vc' %}" class="btn btn-secondary">Cancelar</a>
+    </form>
+{% endblock %}
