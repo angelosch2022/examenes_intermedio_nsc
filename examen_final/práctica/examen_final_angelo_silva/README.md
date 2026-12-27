@@ -2,7 +2,7 @@ Aplicación web en Django para gestionar meseros, platos, comensales y pedidos.
 Módulo II, Especialización en Python (UNMSM).
 
 **Autor:** Nazario Angelo Silva Chiroque
-
+}
 # Sistema de restaurante (Django)
 
 Gestión de pedidos, meseros y platos, con vistas web y API REST.
@@ -10,15 +10,22 @@ Gestión de pedidos, meseros y platos, con vistas web y API REST.
 ## Requisitos
 - Python 3.10 o superior
 - pip
+- PostgreSQL instalado y en ejecución
 
 ## Instalación (Windows)
 
 Desde la carpeta donde está `manage.py`:
 
+Antes de migrar, crea la base de datos en PostgreSQL (pgAdmin o `psql`):
+
+```sql
+CREATE DATABASE bd_restaurant_app_nsc;
+```
+
 ```powershell
 python -m venv venv
 venv\Scripts\activate
-pip install django djangorestframework
+pip install django djangorestframework djangorestframework-simplejwt psycopg2-binary
 python manage.py makemigrations
 python manage.py migrate
 python manage.py createsuperuser
@@ -27,11 +34,6 @@ python manage.py runserver
 
 Abrir en el navegador: http://127.0.0.1:8000/
 
-Si PowerShell bloquea la activación del entorno, ejecuta antes:
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-```
 
 Si el proyecto ya trae `requirements.txt`, usa `pip install -r requirements.txt`.
 
@@ -39,38 +41,49 @@ Si el proyecto ya trae `requirements.txt`, usa `pip install -r requirements.txt`
 Ajustes que necesita el código de las vistas. Reemplaza `tu_app` por el nombre real de la app.
 
 ```python
+
 INSTALLED_APPS = [
     'django.contrib.admin',
-    'django.contrib.auth',          # usuarios (IsAuthenticated)
+    'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'rest_framework',               # API REST
+    'rest_framework',
     'tu_app',
 ]
 
-TEMPLATES[0]['APP_DIRS'] = True     # busca en tu_app/templates/
-
-REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': [
-        'rest_framework.authentication.SessionAuthentication',
-        'rest_framework.authentication.BasicAuthentication',
-    ],
-}
-
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'bd_restaurant_app_nsc',
+        'USER': 'postgres',
+        'PASSWORD': 'tu_contraseña',
+        'HOST': 'localhost',
+        'PORT': '5432',
     }
 }
 
-STATIC_URL = 'static/'
+# Autenticación con JWT
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ],
+}
 
-# Opcional
-LANGUAGE_CODE = 'es-pe'
-TIME_ZONE = 'America/Lima'
+```
+
+### Rutas del token (`urls.py`)
+
+```python
+from django.urls import path
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+
+urlpatterns = [
+    # ...tus rutas
+    path('api/token/', TokenObtainPairView.as_view()),
+    path('api/token/refresh/', TokenRefreshView.as_view()),
+]
 ```
 
 ## Funcionalidades
@@ -97,11 +110,17 @@ TIME_ZONE = 'America/Lima'
 - Platos con precio de 50 o más, del más caro al más barato.
 
 ### API REST (requiere autenticación)
-Para probarla en Postman, usa **Basic Auth** con el usuario creado en `createsuperuser`.
+Para probarla en Postman:
+
+1. Envía `POST /api/token/` con `{"username": "tu_usuario", "password": "tu_contraseña"}` (el usuario de `createsuperuser`).
+2. Copia el valor `access` de la respuesta.
+3. En tus peticiones, elige **Authorization → Bearer Token** y pégalo.
+
+Cuando venza, envía `POST /api/token/refresh/` con `{"refresh": "tu_token_refresh"}`.
 
 | Operación | Método | Respuesta correcta | Errores |
 |---|---|---|---|
-| Listar meseros | GET | 200 | 403 sin credenciales |
+| Listar meseros | GET | 200 | 401 sin token o vencido |
 | Registrar mesero | POST | 201 | 400 datos inválidos |
 | Ver un mesero | GET | 200 | 404 no existe |
 | Actualizar (datos completos) | PUT | 202 | 400, 404 |
