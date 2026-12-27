@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card mb-5 mt-5">
+    <div class="card-header">
+        Detalle del Mesero
+    </div>
+    <div class="card-body">
+        <h5 class="card-title">{{ mesero.nombre }}</h5>
+        <p class="card-text">Edad: {{ mesero.edad }}</p>
+        <p class="card-text">Nacionalidad: {{ mesero.nacionalidad }}</p>
+    </div>
+    <div class="card-footer">
+        <a href="{% url 'actualizar_mesero' mesero.pk %}" class="btn btn-warning">Editar</a>
+        <a href="{% url 'eliminar_mesero' mesero.pk %}" class="btn btn-danger">Eliminar</a>
+        <a href="{% url 'listar_meseros_peruanos' %}" class="btn btn-primary">Volver</a>
+    </div>
+</div>
+{% endblock %}

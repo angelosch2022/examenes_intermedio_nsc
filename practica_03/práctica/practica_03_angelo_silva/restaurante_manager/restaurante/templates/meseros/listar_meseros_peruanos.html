@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>Meseros Peruanos</h1>
+    <div class="mb-3 mt-3 d-flex justify-content-between">
+        <p>Total meseros peruanos: {{ total }}</p>
+        <a href="{% url 'registrar_mesero' %}" class="btn btn-success">Nuevo Mesero</a>
+    </div>
+    <div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Nacionalidad</th>
+                <th>Edad</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for mesero in meseros %}
+            <tr>
+                <td>{{ mesero.nombre }}</td>
+                <td>{{ mesero.nacionalidad }}</td>
+                <td>{{ mesero.edad }}</td>
+                <td>
+                    <a href="{% url 'detalle_mesero' mesero.pk %}" class="btn btn-info btn-sm">Ver</a>
+                    <a href="{% url 'actualizar_mesero' mesero.pk %}" class="btn btn-warning btn-sm">Editar</a>
+                    <a href="{% url 'eliminar_mesero' mesero.pk %}" class="btn btn-danger btn-sm">Eliminar</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No hay meseros peruanos registrados.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+
+{% endblock %}
